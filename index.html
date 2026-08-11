@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriPulse | Farmer Location & Agri-Weather Analytics</title>
+    <meta name="description" content="Precision agricultural dashboard providing location resolution, geolocation telemetry, and real-time agri-weather forecasting for optimal crop planning.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Top Navigation / Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-group">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.4 19 2c1 2 2 4.12 2 9a7 7 0 0 1-10 9z"/>
+                        <path d="M11 20v-8"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">AgriPulse</span>
+                    <span class="brand-subtitle">Smart Agri Telemetry</span>
+                </div>
+                <span class="module-badge">Module 2: Farmer Location</span>
+            </div>
+
+            <div class="header-actions">
+                <div class="live-clock" id="liveClock">--:--:--</div>
+                <div class="unit-toggle-group">
+                    <button id="unitCelsius" class="unit-btn active" title="Celsius (°C, km/h)">°C / km/h</button>
+                    <button id="unitFahrenheit" class="unit-btn" title="Fahrenheit (°F, mph)">°F / mph</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <!-- Notification / Status Banner -->
+        <div id="statusBanner" class="status-banner hidden" role="alert">
+            <span class="banner-icon" id="bannerIcon">ℹ️</span>
+            <span class="banner-message" id="bannerMessage">Initializing location services...</span>
+            <button class="banner-close" id="bannerClose" aria-label="Close notification">&times;</button>
+        </div>
+
+        <!-- Upper Section: Location Control & Coordinate Visualizer -->
+        <section class="grid-section location-section">
+            <!-- Left Card: Search & Geolocation Inputs -->
+            <div class="card control-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <svg class="section-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <h2>Location Acquisition</h2>
+                    </div>
+                    <span class="badge badge-pulse" id="gpsStatusBadge">GPS Ready</span>
+                </div>
+
+                <div class="search-wrapper">
+                    <label for="locationSearchInput" class="sr-only">Search Location</label>
+                    <div class="search-input-box">
+                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="locationSearchInput" placeholder="Enter City, Region, or Farm District..." autocomplete="off" aria-label="Location search box">
+                        <button id="searchBtn" class="btn btn-primary" title="Search Location">
+                            <span>Search</span>
+                        </button>
+                    </div>
+                    <!-- Suggestions Dropdown -->
+                    <ul id="suggestionsList" class="suggestions-dropdown hidden" role="listbox"></ul>
+                </div>
+
+                <div class="geolocation-trigger-box">
+                    <div class="divider"><span>OR</span></div>
+                    <button id="geoBtn" class="btn btn-secondary btn-full">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                        </svg>
+                        <span>Use My Location (GPS)</span>
+                    </button>
+                </div>
+
+                <!-- Quick Presets -->
+                <div class="presets-container">
+                    <span class="presets-label">Popular Farming Presets:</span>
+                    <div class="preset-chips">
+                        <button class="chip" data-lat="30.9010" data-lon="75.8573" data-name="Ludhiana, Punjab (Wheat/Rice)">🌾 Punjab</button>
+                        <button class="chip" data-lat="36.7468" data-lon="-119.7726" data-name="Fresno, Central Valley CA (Produce)">🍇 Central Valley</button>
+                        <button class="chip" data-lat="41.5868" data-lon="-93.6250" data-name="Des Moines, Iowa (Corn Belt)">🌽 Iowa Corn Belt</button>
+                        <button class="chip" data-lat="-1.286389" data-lon="36.817223" data-name="Nairobi Region (Coffee/Tea)">☕ Rift Valley</button>
+                        <button class="chip" data-lat="36.8381" data-lon="-2.4597" data-name="Almería (Greenhouse Hub)">🍅 Almería</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Card: Acquired Telemetry & Custom Radar Canvas -->
+            <div class="card visualizer-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <svg class="section-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                        <h2>Selected Field & Telemetry</h2>
+                    </div>
+                    <span class="location-resolved-badge" id="sourceBadge">Open-Meteo & Nominatim</span>
+                </div>
+
+                <div class="telemetry-content">
+                    <div class="location-header-info">
+                        <h3 id="displayLocationName" class="location-title">Loading location...</h3>
+                        <p id="displayRegionDetails" class="location-subtitle">District & Country details will appear here</p>
+                    </div>
+
+                    <!-- Coordinates Badges Row -->
+                    <div class="coords-pills-row">
+                        <div class="coord-pill">
+                            <span class="pill-label">Latitude</span>
+                            <span class="pill-value" id="displayLat">--.--°</span>
+                        </div>
+                        <div class="coord-pill">
+                            <span class="pill-label">Longitude</span>
+                            <span class="pill-value" id="displayLon">--.--°</span>
+                        </div>
+                        <div class="coord-pill">
+                            <span class="pill-label">Elevation</span>
+                            <span class="pill-value" id="displayElevation">-- m</span>
+                        </div>
+                        <div class="coord-pill">
+                            <span class="pill-label">Timezone</span>
+                            <span class="pill-value" id="displayTimezone">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Custom Visual Telemetry Radar Canvas -->
+                    <div class="radar-container">
+                        <canvas id="radarCanvas" width="550" height="180"></canvas>
+                        <div class="radar-overlay-info">
+                            <span id="radarCoordsText">TARGET: 0.0000, 0.0000</span>
+                            <span id="radarDistanceText">BEACON SYNCED</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Agri-Smart Operational Risk & Advisory Banner -->
+        <section class="advisory-section">
+            <div class="card advisory-card">
+                <div class="advisory-header">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <h3>Agricultural Planning Advisories</h3>
+                </div>
+                <div class="advisories-grid">
+                    <div class="advisory-item" id="sprayAdvisoryBox">
+                        <div class="advisory-icon" id="sprayIcon">💨</div>
+                        <div class="advisory-text">
+                            <span class="advisory-title">Crop Spraying Index</span>
+                            <span class="advisory-status" id="sprayStatus">Evaluating wind drift...</span>
+                        </div>
+                    </div>
+
+                    <div class="advisory-item" id="irrigationAdvisoryBox">
+                        <div class="advisory-icon" id="irrigationIcon">💧</div>
+                        <div class="advisory-text">
+                            <span class="advisory-title">Irrigation Needs</span>
+                            <span class="advisory-status" id="irrigationStatus">Calculating soil moisture...</span>
+                        </div>
+                    </div>
+
+                    <div class="advisory-item" id="frostAdvisoryBox">
+                        <div class="advisory-icon" id="frostIcon">🌡️</div>
+                        <div class="advisory-text">
+                            <span class="advisory-title">Frost & Thermal Risk</span>
+                            <span class="advisory-status" id="frostStatus">Checking night temps...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lower Section: Weather Metrics Grid -->
+        <section class="weather-section">
+            <div class="section-title">
+                <h2>Live Weather Telemetry for Crop Management</h2>
+                <span class="last-updated" id="lastUpdatedText">Updated: Just now</span>
+            </div>
+
+            <div class="metrics-grid">
+                <!-- Card 1: Air Temperature -->
+                <div class="card metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Air Temperature</span>
+                        <div class="metric-icon-bg temp-bg">🌡️</div>
+                    </div>
+                    <div class="metric-value-row">
+                        <span class="metric-main-value" id="valTemperature">--</span>
+                        <span class="metric-unit" id="unitTemp">°C</span>
+                    </div>
+                    <div class="metric-subtext">
+                        <span>Feels like <strong id="valApparentTemp">--</strong></span>
+                        <span class="range-text" id="valTempRange">Min -- / Max --</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Weather Condition -->
+                <div class="card metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Condition & Sky</span>
+                        <div class="metric-icon-bg condition-bg" id="conditionEmoji">⛅</div>
+                    </div>
+                    <div class="metric-value-row">
+                        <span class="metric-main-value text-small" id="valCondition">--</span>
+                    </div>
+                    <div class="metric-subtext">
+                        <span id="valWeatherCode">WMO Code: --</span>
+                        <span id="valPrecipProb">Precipitation: --%</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Wind Speed & Direction -->
+                <div class="card metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Wind Velocity & Drift</span>
+                        <div class="metric-icon-bg wind-bg">💨</div>
+                    </div>
+                    <div class="metric-value-row">
+                        <span class="metric-main-value" id="valWindSpeed">--</span>
+                        <span class="metric-unit" id="unitWind">km/h</span>
+                    </div>
+                    <div class="metric-subtext wind-direction-box">
+                        <span id="windCompassArrow" class="compass-arrow">⬆</span>
+                        <span id="valWindDirection">Direction: --°</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Humidity & Dew Point -->
+                <div class="card metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Relative Humidity</span>
+                        <div class="metric-icon-bg humidity-bg">💧</div>
+                    </div>
+                    <div class="metric-value-row">
+                        <span class="metric-main-value" id="valHumidity">--</span>
+                        <span class="metric-unit">%</span>
+                    </div>
+                    <div class="metric-subtext">
+                        <span>Dew Point: <strong id="valDewPoint">--</strong></span>
+                        <span id="humidityStatusTag" class="status-tag">Normal</span>
+                    </div>
+                </div>
+
+                <!-- Card 5: Soil Telemetry -->
+                <div class="card metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Soil Temperature & Moisture</span>
+                        <div class="metric-icon-bg soil-bg">🌱</div>
+                    </div>
+                    <div class="metric-value-row">
+                        <span class="metric-main-value" id="valSoilTemp">--</span>
+                        <span class="metric-unit" id="unitSoilTemp">°C</span>
+                    </div>
+                    <div class="metric-subtext">
+                        <span>Topsoil Moisture: <strong id="valSoilMoisture">-- m³/m³</strong></span>
+                        <span id="soilStatusTag" class="status-tag tag-green">Good Moisture</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5-Day Agriculture Forecast Section -->
+        <section class="forecast-section">
+            <div class="section-title">
+                <h2>5-Day Agriculture Weather Outlook</h2>
+            </div>
+            <div class="forecast-grid" id="forecastGrid">
+                <!-- Dynamically populated 5 forecast cards -->
+                <div class="forecast-card placeholder-card">Loading 5-day forecast...</div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div class="footer-content">
+            <p>AgriPulse Module 2 &bull; Farmer Location & Weather Intelligence Platform</p>
+            <p class="footer-credits">Powered by Open-Meteo APIs & OpenStreetMap Nominatim &bull; No External JS Libraries Required</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
